@@ -868,6 +868,66 @@
       color: var(--accent);
     }
 
+    .preset-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .preset-grid-3 .chip-btn {
+      width: 100%;
+      padding: 7px 6px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .match-remaining-btn {
+      width: 100%;
+      padding: 7px 10px;
+      text-align: center;
+      margin-top: 2px;
+    }
+
+    .loan-limit-hint {
+      font-size: 0.77rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      padding: 2px 2px 0;
+    }
+
+    .icon-btn.sample-btn {
+      color: var(--accent);
+      border-color: var(--accent-soft);
+      background: var(--accent-soft);
+    }
+
+    .icon-btn.sample-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .compare-table tr.summary-row td {
+      border-bottom: 1px solid var(--border-default);
+      padding-bottom: 12px;
+    }
+
+    .compare-table tr.total-row td {
+      border-bottom: none;
+      padding-top: 12px;
+      padding-bottom: 4px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      background: transparent;
+    }
+
+    .compare-table td.wrap-label {
+      white-space: normal;
+      line-height: 1.3;
+      color: var(--text-primary);
+    }
+
     /* Verdict Card Save Action */
     .verdict-save-row {
       margin-top: 16px;
@@ -1203,6 +1263,13 @@
       body {
         padding-bottom: 84px;
       }
+
+      .toast {
+        bottom: 68px;
+        max-width: calc(100vw - 28px);
+        white-space: normal;
+        text-align: center;
+      }
     }
 
     @media (max-width: 560px) {
@@ -1261,31 +1328,54 @@
       }
 
       .compare-table {
-        font-size: 0.75rem;
+        font-size: 0.72rem;
         min-width: 0;
+        letter-spacing: -0.025em;
       }
 
       .compare-table thead th {
-        font-size: 0.72rem;
+        font-size: 0.69rem;
         line-height: 1.25;
       }
 
       .compare-table th,
       .compare-table td {
-        padding: 9px 4px;
+        padding: 9px 2px;
       }
 
       .compare-table th:first-child,
       .compare-table td:first-child {
         padding-left: 0;
+        padding-right: 4px;
+        white-space: normal;
+        line-height: 1.25;
+        width: 58px;
+        font-size: 0.69rem;
       }
 
       .compare-table tr.summary-row td {
-        font-size: 0.79rem;
+        font-size: 0.74rem;
+      }
+
+      .compare-table tr.total-row td {
+        font-size: 0.71rem;
+      }
+
+      .compare-table td.wrap-label {
+        font-size: 0.67rem;
       }
 
       .icon-btn span.btn-label {
         display: none;
+      }
+
+      .icon-btn.sample-btn {
+        padding: 0 9px;
+      }
+
+      .icon-btn.sample-btn span.btn-label {
+        display: inline;
+        font-size: 0.76rem;
       }
     }
   </style>
@@ -1298,7 +1388,13 @@
         <p>만기 유지·중도해지·예적금담보대출의 최종 순수익과 손익분기 기간을 실시간 비교합니다</p>
       </div>
       <div class="header-actions">
-        <button type="button" id="resetBtn" class="icon-btn" title="기본값으로 초기화" aria-label="기본값으로 초기화">
+        <button type="button" id="fillSampleBtn" class="icon-btn sample-btn" title="예시 값 채우기" aria-label="예시 채우기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+          </svg>
+          <span class="btn-label">예시 채우기</span>
+        </button>
+        <button type="button" id="resetBtn" class="icon-btn" title="입력값 초기화" aria-label="초기화">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
             <path d="M3 3v5h5" />
@@ -1345,10 +1441,10 @@
           <div class="field">
             <div class="field-label-row">
               <label for="principalInput" id="principalLabel" class="field-label">예치 원금 (원)</label>
-              <span id="principalKoreanHint" class="field-hint tabular">3,000만 원</span>
+              <span id="principalKoreanHint" class="field-hint tabular">0원</span>
             </div>
             <div class="input-wrap">
-              <input type="text" id="principalInput" class="input-control has-suffix" inputmode="numeric" value="30,000,000" autocomplete="off" />
+              <input type="text" id="principalInput" class="input-control has-suffix" inputmode="numeric" value="" placeholder="예: 30,000,000" autocomplete="off" />
               <span class="input-suffix">원</span>
             </div>
             <div class="quick-row">
@@ -1364,14 +1460,14 @@
           <div class="field">
             <label for="contractRateInput" class="field-label">약정 연이자율 (%)</label>
             <div class="input-wrap">
-              <input type="number" id="contractRateInput" class="input-control has-suffix" value="3.50" min="0" max="100" step="0.01" />
+              <input type="number" id="contractRateInput" class="input-control has-suffix" value="" placeholder="예: 3.50" min="0" max="100" step="0.01" />
               <span class="input-suffix">%</span>
             </div>
             <div class="preset-control-row">
               <div class="preset-grid-5" role="group" aria-label="약정 연이자율 프리셋">
                 <button type="button" class="chip-btn" data-contract-preset="2.5" aria-pressed="false">2.5%</button>
                 <button type="button" class="chip-btn" data-contract-preset="3.0" aria-pressed="false">3.0%</button>
-                <button type="button" class="chip-btn active" data-contract-preset="3.5" aria-pressed="true">3.5%</button>
+                <button type="button" class="chip-btn" data-contract-preset="3.5" aria-pressed="false">3.5%</button>
                 <button type="button" class="chip-btn" data-contract-preset="4.0" aria-pressed="false">4.0%</button>
                 <button type="button" class="chip-btn" data-contract-preset="4.5" aria-pressed="false">4.5%</button>
               </div>
@@ -1386,7 +1482,7 @@
           <div class="field">
             <label for="totalMonthsInput" class="field-label">총 예금 기간 (개월)</label>
             <div class="input-wrap">
-              <input type="number" id="totalMonthsInput" class="input-control has-suffix" value="12" min="1" max="360" step="1" />
+              <input type="number" id="totalMonthsInput" class="input-control has-suffix" value="" placeholder="예: 12" min="1" max="360" step="1" />
               <span class="input-suffix">개월</span>
             </div>
           </div>
@@ -1401,12 +1497,12 @@
               </div>
             </div>
             <div class="input-wrap">
-              <input type="number" id="elapsedInput" class="input-control has-suffix" value="8" min="0" step="1" />
+              <input type="number" id="elapsedInput" class="input-control has-suffix" value="" placeholder="예: 8" min="0" step="1" />
               <span id="elapsedSuffix" class="input-suffix">개월</span>
             </div>
             <div class="meta-bar tabular">
-              <span>잔여 만기 기간: <strong id="remainingPeriodText">4개월 (약 122일)</strong></span>
-              <span id="currentPaidPrincipalWrap">현재 납입 원금: <strong id="currentPaidPrincipalText">30,000,000원</strong></span>
+              <span>잔여 만기 기간: <strong id="remainingPeriodText">-</strong></span>
+              <span id="currentPaidPrincipalWrap">현재 납입 원금: <strong id="currentPaidPrincipalText">0원</strong></span>
             </div>
             <div id="elapsedWarnBox" class="alert-box" role="alert">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -1422,7 +1518,7 @@
           <div class="field">
             <label for="earlyRateInput" class="field-label">중도해지 적용 이율 (%)</label>
             <div class="input-wrap">
-              <input type="number" id="earlyRateInput" class="input-control has-suffix" value="0.70" min="0" max="100" step="0.01" />
+              <input type="number" id="earlyRateInput" class="input-control has-suffix" value="" placeholder="예: 0.70" min="0" max="100" step="0.01" />
               <span class="input-suffix">%</span>
             </div>
             <div class="ratio-btn-group" role="group" aria-label="중도해지 적용 이율 빠른 선택">
@@ -1465,10 +1561,10 @@
           <div class="field">
             <div class="field-label-row">
               <label for="loanAmountInput" class="field-label">범위내대출 신청 금액 (원)</label>
-              <span id="loanAmountKoreanHint" class="field-hint tabular">1,000만 원</span>
+              <span id="loanAmountKoreanHint" class="field-hint tabular">0원</span>
             </div>
             <div class="input-wrap">
-              <input type="text" id="loanAmountInput" class="input-control has-suffix" inputmode="numeric" value="10,000,000" autocomplete="off" />
+              <input type="text" id="loanAmountInput" class="input-control has-suffix" inputmode="numeric" value="" placeholder="예: 10,000,000" autocomplete="off" />
               <span class="input-suffix">원</span>
             </div>
             <div class="quick-row">
@@ -1478,6 +1574,7 @@
               <button type="button" class="chip-btn accent-chip" id="loanLimit90Btn">납입원금 90%</button>
               <button type="button" class="chip-btn accent-chip" id="loanLimit95Btn">납입원금 95%</button>
             </div>
+            <div id="loanLimitInfoHint" class="loan-limit-hint tabular">현재 납입 원금 기준 한도 · 90%: 0원 / 95%: 0원</div>
             <div id="loanLimitWarnBox" class="alert-box" role="alert">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
@@ -1502,8 +1599,8 @@
               <button type="button" class="chip-btn" data-spread-preset="2.0" aria-pressed="false">+2.0%p</button>
             </div>
             <div class="meta-bar tabular">
-              <span>최종 적용 대출금리 = <strong id="finalLoanRateText">5.00%</strong></span>
-              <span id="loanRateBreakdown" class="field-hint">약정 3.50% + 가산 1.50%p</span>
+              <span>최종 적용 대출금리 = <strong id="finalLoanRateText">1.50%</strong></span>
+              <span id="loanRateBreakdown" class="field-hint">약정 0.00% + 가산 1.50%p</span>
             </div>
           </div>
 
@@ -1511,17 +1608,20 @@
           <div class="field">
             <div class="field-label-row">
               <label for="loanPeriodInput" class="field-label">대출 사용 기간</label>
-              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                <button type="button" id="matchRemainingBtn" class="chip-btn accent-chip">만기까지 남은 기간으로 자동 맞춤</button>
-                <div class="segmented-compact" role="group" aria-label="대출 기간 단위">
-                  <button type="button" id="loanUnitMonth" class="active" data-loan-unit="months">개월</button>
-                  <button type="button" id="loanUnitDay" data-loan-unit="days">일</button>
-                </div>
+              <div class="segmented-compact" role="group" aria-label="대출 기간 단위">
+                <button type="button" id="loanUnitMonth" class="active" data-loan-unit="months">개월</button>
+                <button type="button" id="loanUnitDay" data-loan-unit="days">일</button>
               </div>
             </div>
             <div class="input-wrap">
-              <input type="number" id="loanPeriodInput" class="input-control has-suffix" value="4" min="0" step="1" />
+              <input type="number" id="loanPeriodInput" class="input-control has-suffix" value="" placeholder="예: 4" min="0" step="1" />
               <span id="loanPeriodSuffix" class="input-suffix">개월</span>
+            </div>
+            <button type="button" id="matchRemainingBtn" class="chip-btn accent-chip match-remaining-btn">만기까지 남은 기간으로 자동 맞춤</button>
+            <div class="preset-grid-3" role="group" aria-label="대출 사용 기간 빠른 선택">
+              <button type="button" class="chip-btn" data-loan-period-preset="1" aria-pressed="false">1개월</button>
+              <button type="button" class="chip-btn" data-loan-period-preset="3" aria-pressed="false">3개월</button>
+              <button type="button" class="chip-btn" data-loan-period-preset="6" aria-pressed="false">6개월</button>
             </div>
           </div>
 
@@ -1616,7 +1716,7 @@
                 <td id="tblLoanPre">0원</td>
               </tr>
               <tr>
-                <td>세금<span id="tblTaxSub" class="sub-rate">이자소득세</span></td>
+                <td>이자소득세(세금)</td>
                 <td id="tblMatTax">0원</td>
                 <td id="tblCanTax">0원</td>
                 <td id="tblLoanTax">0원</td>
@@ -1631,13 +1731,19 @@
                 <td>대출이자</td>
                 <td class="muted-cell">-</td>
                 <td class="muted-cell">-</td>
-                <td id="tblLoanInterest" class="neg-cell">-0원</td>
+                <td id="tblLoanInterest" class="neg-cell">0원</td>
               </tr>
               <tr class="summary-row">
                 <td>최종 순수익</td>
                 <td id="tblMatNet">0원</td>
                 <td id="tblCanNet">0원</td>
                 <td id="tblLoanNet">0원</td>
+              </tr>
+              <tr class="total-row">
+                <td class="wrap-label">원금 포함 최종 수령 총액</td>
+                <td id="tblMatTotal">0원</td>
+                <td id="tblCanTotal">0원</td>
+                <td id="tblLoanTotal">0원</td>
               </tr>
             </tbody>
           </table>
@@ -1698,8 +1804,8 @@
       const state = {
         productType: 'deposit', // 'deposit' | 'savings'
         savedAmounts: {
-          deposit: 30000000,
-          savings: 1000000
+          deposit: 0,
+          savings: 0
         },
         elapsedUnit: 'months', // 'months' | 'days'
         loanUnit: 'months',    // 'months' | 'days'
@@ -1710,6 +1816,7 @@
       };
 
       const el = {
+        fillSampleBtn: document.getElementById('fillSampleBtn'),
         resetBtn: document.getElementById('resetBtn'),
         themeToggleBtn: document.getElementById('themeToggleBtn'),
         themeIconSun: document.getElementById('themeIconSun'),
@@ -1746,6 +1853,7 @@
         loanAmountKoreanHint: document.getElementById('loanAmountKoreanHint'),
         loanLimit90Btn: document.getElementById('loanLimit90Btn'),
         loanLimit95Btn: document.getElementById('loanLimit95Btn'),
+        loanLimitInfoHint: document.getElementById('loanLimitInfoHint'),
         loanLimitWarnBox: document.getElementById('loanLimitWarnBox'),
         loanLimitWarnText: document.getElementById('loanLimitWarnText'),
 
@@ -1759,6 +1867,7 @@
         loanUnitMonth: document.getElementById('loanUnitMonth'),
         loanUnitDay: document.getElementById('loanUnitDay'),
         matchRemainingBtn: document.getElementById('matchRemainingBtn'),
+        loanPeriodPresetBtns: document.querySelectorAll('[data-loan-period-preset]'),
 
         repayBulletBtn: document.getElementById('repayBulletBtn'),
         repayEqualBtn: document.getElementById('repayEqualBtn'),
@@ -1799,6 +1908,9 @@
         tblMatNet: document.getElementById('tblMatNet'),
         tblCanNet: document.getElementById('tblCanNet'),
         tblLoanNet: document.getElementById('tblLoanNet'),
+        tblMatTotal: document.getElementById('tblMatTotal'),
+        tblCanTotal: document.getElementById('tblCanTotal'),
+        tblLoanTotal: document.getElementById('tblLoanTotal'),
 
         copySummaryBtn: document.getElementById('copySummaryBtn'),
         copyBtnText: document.getElementById('copyBtnText'),
@@ -1958,15 +2070,33 @@
         return { status: 'finite', months, days: months * DAYS_PER_MONTH };
       }
 
+      // Single source of truth for current paid principal (정기예금: 예치원금 / 정기적금: 월납입액 × 경과개월)
+      function getCurrentPaidPrincipal(productType, inputAmount, totalMonths, elapsedMonthsExact) {
+        if (productType !== 'savings') {
+          return { paidPrincipal: inputAmount, paidMonths: 0 };
+        }
+        const rawPaidMonths = Math.max(0, Math.floor(elapsedMonthsExact + 1e-9));
+        const paidMonths = totalMonths > 0 ? Math.min(totalMonths, rawPaidMonths) : rawPaidMonths;
+        return {
+          paidPrincipal: inputAmount * paidMonths,
+          paidMonths
+        };
+      }
+
       /* ---------- Main Calculation & Render ---------- */
       function calculateAndRender() {
         const productType = state.productType;
         const inputAmount = parseMoney(el.principalInput.value);
         state.savedAmounts[productType] = inputAmount;
 
-        const contractRate = safeNum(el.contractRateInput.value, 0);
-        const totalMonths = Math.max(1, Math.round(safeNum(el.totalMonthsInput.value, 1)));
-        const rawElapsed = safeNum(el.elapsedInput.value, 0);
+        const hasContractRate = el.contractRateInput.value.trim() !== '' && safeNum(el.contractRateInput.value, 0) > 0;
+        const contractRate = hasContractRate ? safeNum(el.contractRateInput.value, 0) : 0;
+
+        const hasTotalMonths = el.totalMonthsInput.value.trim() !== '' && safeNum(el.totalMonthsInput.value, 0) > 0;
+        const totalMonths = hasTotalMonths ? Math.round(safeNum(el.totalMonthsInput.value, 0)) : 0;
+
+        const hasElapsed = el.elapsedInput.value.trim() !== '';
+        const rawElapsed = hasElapsed ? safeNum(el.elapsedInput.value, 0) : 0;
         const earlyRate = safeNum(el.earlyRateInput.value, 0);
         const selectedTaxRate = safeNum(el.taxTypeSelect.value, 0);
         const selectedTaxLabel = el.taxTypeSelect.options[el.taxTypeSelect.selectedIndex].text;
@@ -1978,30 +2108,36 @@
         const finalLoanRate = contractRate + spreadRate;
         const rawLoanPeriod = safeNum(el.loanPeriodInput.value, 0);
 
+        const isInputEmpty = inputAmount <= 0 || !hasContractRate || !hasTotalMonths;
+
         // Update Korean unit hints
         el.principalKoreanHint.textContent = formatKoreanUnit(inputAmount);
         el.loanAmountKoreanHint.textContent = formatKoreanUnit(loanAmount);
 
         // Elapsed & Remaining Period
-        const totalDays = Math.round(totalMonths * DAYS_PER_MONTH);
+        const totalDays = hasTotalMonths ? Math.round(totalMonths * DAYS_PER_MONTH) : 0;
         let elapsedMonthsExact = 0;
         let elapsedDaysExact = 0;
         let isElapsedOver = false;
 
         if (state.elapsedUnit === 'months') {
-          if (rawElapsed > totalMonths) isElapsedOver = true;
-          elapsedMonthsExact = Math.min(totalMonths, rawElapsed);
+          if (hasTotalMonths && rawElapsed > totalMonths) isElapsedOver = true;
+          elapsedMonthsExact = hasTotalMonths ? Math.min(totalMonths, rawElapsed) : rawElapsed;
           elapsedDaysExact = elapsedMonthsExact * DAYS_PER_MONTH;
         } else {
-          if (rawElapsed > totalDays) isElapsedOver = true;
-          elapsedDaysExact = Math.min(totalDays, rawElapsed);
-          elapsedMonthsExact = Math.min(totalMonths, elapsedDaysExact / DAYS_PER_MONTH);
+          if (hasTotalMonths && rawElapsed > totalDays) isElapsedOver = true;
+          elapsedDaysExact = hasTotalMonths ? Math.min(totalDays, rawElapsed) : rawElapsed;
+          elapsedMonthsExact = hasTotalMonths
+            ? Math.min(totalMonths, elapsedDaysExact / DAYS_PER_MONTH)
+            : elapsedDaysExact / DAYS_PER_MONTH;
         }
 
-        const remainingMonthsExact = Math.max(0, totalMonths - elapsedMonthsExact);
-        const remainingDaysRounded = Math.max(0, Math.round(totalDays - elapsedDaysExact));
+        const remainingMonthsExact = hasTotalMonths ? Math.max(0, totalMonths - elapsedMonthsExact) : 0;
+        const remainingDaysRounded = hasTotalMonths ? Math.max(0, Math.round(totalDays - elapsedDaysExact)) : 0;
 
-        if (state.elapsedUnit === 'months') {
+        if (!hasTotalMonths) {
+          el.remainingPeriodText.textContent = '-';
+        } else if (state.elapsedUnit === 'months') {
           const remM = Number.isInteger(remainingMonthsExact)
             ? `${remainingMonthsExact}개월`
             : `${remainingMonthsExact.toFixed(1)}개월`;
@@ -2012,26 +2148,36 @@
 
         el.elapsedWarnBox.classList.toggle('show', isElapsedOver);
 
-        // Current Paid Principal (for 95% collateral limit check)
-        let currentPaidPrincipal = inputAmount;
-        let paidInstallments = 0;
+        // Current Paid Principal (정기예금: 예치원금 / 정기적금: 월납입액 × 경과개월)
+        const paidInfo = getCurrentPaidPrincipal(productType, inputAmount, totalMonths, elapsedMonthsExact);
+        const currentPaidPrincipal = paidInfo.paidPrincipal;
+        const paidInstallments = paidInfo.paidMonths;
+
         if (productType === 'savings') {
-          paidInstallments = elapsedMonthsExact <= 0
-            ? 0
-            : Math.min(totalMonths, Math.ceil(elapsedMonthsExact - 1e-9));
-          currentPaidPrincipal = inputAmount * paidInstallments;
-          el.currentPaidPrincipalText.textContent = `${formatWon(currentPaidPrincipal)} (${paidInstallments}/${totalMonths}회)`;
+          const periodSuffix = hasTotalMonths
+            ? ` (${paidInstallments}/${totalMonths}개월)`
+            : ` (${paidInstallments}개월)`;
+          el.currentPaidPrincipalText.textContent = `${formatWon(currentPaidPrincipal)}${periodSuffix}`;
         } else {
           el.currentPaidPrincipalText.textContent = formatWon(currentPaidPrincipal);
         }
 
-        // Loan limit 95% warning
+        // Loan limit 90% / 95% info hint & 95% warning
+        const limit90 = Math.floor(currentPaidPrincipal * 0.90);
         const limit95 = Math.floor(currentPaidPrincipal * 0.95);
-        const isLimitExceeded = loanAmount > limit95 && loanAmount > 0;
+        if (productType === 'savings') {
+          el.loanLimitInfoHint.textContent =
+            `현재 납입 원금(${paidInstallments}개월 누계 ${formatWon(currentPaidPrincipal)}) 기준 한도 · 90%: ${formatWon(limit90)} / 95%: ${formatWon(limit95)}`;
+        } else {
+          el.loanLimitInfoHint.textContent =
+            `현재 납입 원금(${formatWon(currentPaidPrincipal)}) 기준 한도 · 90%: ${formatWon(limit90)} / 95%: ${formatWon(limit95)}`;
+        }
+
+        const isLimitExceeded = inputAmount > 0 && loanAmount > 0 && loanAmount > limit95;
         el.loanLimitWarnBox.classList.toggle('show', isLimitExceeded);
         if (isLimitExceeded) {
           el.loanLimitWarnText.textContent =
-            `일반적인 범위내대출 한도(90~95%) 초과 주의 — 현재 납입 원금의 95%는 ${formatWon(limit95)}입니다.`;
+            `일반적인 범위내대출 한도(90~95%) 초과 주의 — 현재 납입 원금 기준 95% 한도는 ${formatWon(limit95)}입니다.`;
         }
 
         // Final Loan Rate Display
@@ -2045,10 +2191,12 @@
 
         // 1) Maturity Interest
         let matPreExact = 0;
-        if (productType === 'deposit') {
-          matPreExact = inputAmount * (contractRate / 100) * (totalMonths / 12);
-        } else {
-          matPreExact = inputAmount * (contractRate / 100) * (totalMonths * (totalMonths + 1) / 24);
+        if (!isInputEmpty) {
+          if (productType === 'deposit') {
+            matPreExact = inputAmount * (contractRate / 100) * (totalMonths / 12);
+          } else {
+            matPreExact = inputAmount * (contractRate / 100) * (totalMonths * (totalMonths + 1) / 24);
+          }
         }
         const matPre = Math.round(matPreExact);
         const matTax = Math.round(matPre * selectedTaxRate);
@@ -2056,23 +2204,34 @@
 
         // 2) Early Termination Interest (A)
         let canPreExact = 0;
-        if (productType === 'deposit') {
-          const elapsedYears = state.elapsedUnit === 'months'
-            ? elapsedMonthsExact / 12
-            : elapsedDaysExact / DAYS_PER_YEAR;
-          canPreExact = inputAmount * (earlyRate / 100) * elapsedYears;
-        } else {
-          const depMonthSum = calcSavingsDepositMonthSum(elapsedMonthsExact, totalMonths);
-          canPreExact = inputAmount * (earlyRate / 100) * (depMonthSum / 12);
+        if (!isInputEmpty) {
+          if (productType === 'deposit') {
+            const elapsedYears = state.elapsedUnit === 'months'
+              ? elapsedMonthsExact / 12
+              : elapsedDaysExact / DAYS_PER_YEAR;
+            canPreExact = inputAmount * (earlyRate / 100) * elapsedYears;
+          } else {
+            const depMonthSum = calcSavingsDepositMonthSum(elapsedMonthsExact, totalMonths);
+            canPreExact = inputAmount * (earlyRate / 100) * (depMonthSum / 12);
+          }
         }
         const canPre = Math.round(canPreExact);
         const canTax = Math.round(canPre * earlyTaxRate);
         const canAfter = canPre - canTax; // A
 
         // 3) Collateral Loan Interest & Net Benefit (B)
-        const loanIntExact = calcLoanInterest(loanAmount, finalLoanRate, loanMonthsExact, state.repayType);
+        const loanIntExact = isInputEmpty
+          ? 0
+          : calcLoanInterest(loanAmount, finalLoanRate, loanMonthsExact, state.repayType);
         const loanInt = Math.round(loanIntExact);
         const loanNet = matAfter - loanInt; // B
+
+        // Principal + Net Profit (원금 포함 최종 수령 총액)
+        const matPrincipal = productType === 'savings' ? inputAmount * totalMonths : inputAmount;
+        const canPrincipal = currentPaidPrincipal;
+        const matTotal = matPrincipal + matAfter;
+        const canTotal = canPrincipal + canAfter;
+        const loanTotal = matPrincipal + loanNet;
 
         // 4) Verdict (B - A)
         const diff = loanNet - canAfter;
@@ -2085,65 +2244,82 @@
         el.tblCanNet.classList.remove('win-cancel-cell');
 
         let verdictPlainText = '';
-        if (diff > 0) {
-          el.verdictCard.classList.add('mode-loan');
-          el.verdictEyebrow.textContent = '범위내대출 유지 유리';
-          el.verdictHeadline.innerHTML =
-            `범위내대출을 이용하는 것이 <span class="verdict-diff-amount">${formatWon(diff)}</span> 더 이득입니다`;
-          el.thLoan.classList.add('col-win-loan');
-          el.tblLoanNet.classList.add('win-loan-cell');
-          el.mobileStickyText.textContent = `범위내대출 ${formatWon(diff)} 더 이득`;
-          verdictPlainText = `범위내대출을 이용하는 것이 ${formatWon(diff)} 더 이득입니다.`;
-        } else if (diff < 0) {
-          el.verdictCard.classList.add('mode-cancel');
-          el.verdictEyebrow.textContent = '예적금 중도해지 유리';
-          el.verdictHeadline.innerHTML =
-            `중도해지하는 것이 <span class="verdict-diff-amount">${formatWon(absDiff)}</span> 더 이득입니다`;
-          el.thCancel.classList.add('col-win-cancel');
-          el.tblCanNet.classList.add('win-cancel-cell');
-          el.mobileStickyText.textContent = `중도해지 ${formatWon(absDiff)} 더 이득`;
-          verdictPlainText = `중도해지하는 것이 ${formatWon(absDiff)} 더 이득입니다.`;
-        } else {
+        let breakevenSummary = '-';
+
+        if (isInputEmpty) {
           el.verdictCard.classList.add('mode-tie');
-          el.verdictEyebrow.textContent = '유불리 동일';
-          el.verdictHeadline.textContent = '범위내대출과 중도해지의 최종 순수익이 동일합니다';
-          el.mobileStickyText.textContent = '범위내대출 = 중도해지 (동일)';
-          verdictPlainText = '범위내대출과 중도해지의 최종 순수익이 동일합니다.';
-        }
-
-        // 5) Break-even Maximum Loan Period
-        const interestGapExact = (matPreExact * (1 - selectedTaxRate)) - (canPreExact * (1 - earlyTaxRate));
-        const be = calcBreakEvenMonths(interestGapExact, loanAmount, finalLoanRate, state.repayType);
-        let breakevenSummary = '';
-
-        if (be.status === 'never') {
-          el.breakevenValue.textContent = '0개월 (0일)';
-          el.breakevenNote.textContent = '중도해지 세후이자가 만기 세후이자 이상이므로 대출 기간과 무관하게 중도해지가 유리합니다.';
-          breakevenSummary = '0개월 (0일) — 대출 시 항상 불리';
-        } else if (be.status === 'infinite') {
-          el.breakevenValue.textContent = '기간 제한 없음';
-          el.breakevenNote.textContent = '대출금액 또는 대출금리가 0원이므로 대출 이자가 발생하지 않아 범위내대출이 유리합니다.';
-          breakevenSummary = '기간 제한 없음 (대출이자 0원)';
+          el.verdictEyebrow.textContent = '입력 대기';
+          el.verdictHeadline.textContent = '예적금과 범위내대출 조건을 입력하면 비교 결과가 표시됩니다';
+          el.mobileStickyText.textContent = '조건을 입력하면 비교 결과가 표시됩니다';
+          el.breakevenValue.textContent = '-';
+          el.breakevenNote.textContent = '예적금 원금, 약정 연이자율, 총 기간과 대출 조건을 입력하면 손익분기 기간이 계산됩니다.';
+          verdictPlainText = '예적금과 범위내대출 조건을 입력해 주세요.';
         } else {
-          const beMonthsStr = be.months.toFixed(1);
-          const beDaysStr = Math.round(be.days).toLocaleString('ko-KR');
-          el.breakevenValue.textContent = `약 ${beMonthsStr}개월 (약 ${beDaysStr}일)`;
-          breakevenSummary = `약 ${beMonthsStr}개월 (약 ${beDaysStr}일)`;
-
-          if (remainingMonthsExact > 0 && be.months >= remainingMonthsExact) {
-            el.breakevenNote.textContent =
-              `만기까지 남은 기간(약 ${remainingMonthsExact.toFixed(1)}개월) 전체를 대출해도 범위내대출이 유리합니다.`;
+          if (diff > 0) {
+            el.verdictCard.classList.add('mode-loan');
+            el.verdictEyebrow.textContent = '범위내대출 유지 유리';
+            el.verdictHeadline.innerHTML =
+              `범위내대출을 이용하는 것이 <span class="verdict-diff-amount">${formatWon(diff)}</span> 더 이득입니다`;
+            el.thLoan.classList.add('col-win-loan');
+            el.tblLoanNet.classList.add('win-loan-cell');
+            el.mobileStickyText.textContent = `범위내대출 ${formatWon(diff)} 더 이득`;
+            verdictPlainText = `범위내대출을 이용하는 것이 ${formatWon(diff)} 더 이득입니다.`;
+          } else if (diff < 0) {
+            el.verdictCard.classList.add('mode-cancel');
+            el.verdictEyebrow.textContent = '예적금 중도해지 유리';
+            el.verdictHeadline.innerHTML =
+              `중도해지하는 것이 <span class="verdict-diff-amount">${formatWon(absDiff)}</span> 더 이득입니다`;
+            el.thCancel.classList.add('col-win-cancel');
+            el.tblCanNet.classList.add('win-cancel-cell');
+            el.mobileStickyText.textContent = `중도해지 ${formatWon(absDiff)} 더 이득`;
+            verdictPlainText = `중도해지하는 것이 ${formatWon(absDiff)} 더 이득입니다.`;
           } else {
-            el.breakevenNote.textContent =
-              `대출금액 ${formatWon(loanAmount)} 기준, 약 ${beMonthsStr}개월(${beDaysStr}일) 이내로 사용해야 범위내대출이 이득입니다.`;
+            el.verdictCard.classList.add('mode-tie');
+            el.verdictEyebrow.textContent = '유불리 동일';
+            el.verdictHeadline.textContent = '범위내대출과 중도해지의 최종 순수익이 동일합니다';
+            el.mobileStickyText.textContent = '범위내대출 = 중도해지 (동일)';
+            verdictPlainText = '범위내대출과 중도해지의 최종 순수익이 동일합니다.';
+          }
+
+          // 5) Break-even Maximum Loan Period
+          const interestGapExact = (matPreExact * (1 - selectedTaxRate)) - (canPreExact * (1 - earlyTaxRate));
+          const be = calcBreakEvenMonths(interestGapExact, loanAmount, finalLoanRate, state.repayType);
+
+          if (be.status === 'never') {
+            el.breakevenValue.textContent = '0개월 (0일)';
+            el.breakevenNote.textContent = '중도해지 세후이자가 만기 세후이자 이상이므로 대출 기간과 무관하게 중도해지가 유리합니다.';
+            breakevenSummary = '0개월 (0일) — 대출 시 항상 불리';
+          } else if (be.status === 'infinite') {
+            el.breakevenValue.textContent = '기간 제한 없음';
+            el.breakevenNote.textContent = '대출금액 또는 대출금리가 0원이므로 대출 이자가 발생하지 않아 범위내대출이 유리합니다.';
+            breakevenSummary = '기간 제한 없음 (대출이자 0원)';
+          } else {
+            const beMonthsStr = be.months.toFixed(1);
+            const beDaysStr = Math.round(be.days).toLocaleString('ko-KR');
+            el.breakevenValue.textContent = `약 ${beMonthsStr}개월 (약 ${beDaysStr}일)`;
+            breakevenSummary = `약 ${beMonthsStr}개월 (약 ${beDaysStr}일)`;
+
+            if (remainingMonthsExact > 0 && be.months >= remainingMonthsExact) {
+              el.breakevenNote.textContent =
+                `만기까지 남은 기간(약 ${remainingMonthsExact.toFixed(1)}개월) 전체를 대출해도 범위내대출이 유리합니다.`;
+            } else {
+              el.breakevenNote.textContent =
+                `대출금액 ${formatWon(loanAmount)} 기준, 약 ${beMonthsStr}개월(${beDaysStr}일) 이내로 사용해야 범위내대출이 이득입니다.`;
+            }
           }
         }
 
         // 6) Update Comparison Bars
-        const maxVal = Math.max(1, matAfter, canAfter, loanNet);
-        el.barMaturity.style.width = `${Math.max(0, Math.min(100, (matAfter / maxVal) * 100))}%`;
-        el.barLoan.style.width = `${Math.max(0, Math.min(100, (loanNet / maxVal) * 100))}%`;
-        el.barCancel.style.width = `${Math.max(0, Math.min(100, (canAfter / maxVal) * 100))}%`;
+        if (isInputEmpty) {
+          el.barMaturity.style.width = '0%';
+          el.barLoan.style.width = '0%';
+          el.barCancel.style.width = '0%';
+        } else {
+          const maxVal = Math.max(1, matAfter, canAfter, loanNet);
+          el.barMaturity.style.width = `${Math.max(0, Math.min(100, (matAfter / maxVal) * 100))}%`;
+          el.barLoan.style.width = `${Math.max(0, Math.min(100, (loanNet / maxVal) * 100))}%`;
+          el.barCancel.style.width = `${Math.max(0, Math.min(100, (canAfter / maxVal) * 100))}%`;
+        }
 
         el.barMaturityVal.textContent = formatSignedWon(matAfter);
         el.barLoanVal.textContent = formatSignedWon(loanNet);
@@ -2157,9 +2333,9 @@
         el.tblCanPre.textContent = formatWon(canPre);
         el.tblLoanPre.textContent = formatWon(matPre);
 
-        el.tblMatTax.innerHTML = `-${formatWon(matTax)}<span class="sub-rate">${matTaxPct}</span>`;
-        el.tblCanTax.innerHTML = `-${formatWon(canTax)}<span class="sub-rate">${canTaxPct}</span>`;
-        el.tblLoanTax.innerHTML = `-${formatWon(matTax)}<span class="sub-rate">${matTaxPct}</span>`;
+        el.tblMatTax.innerHTML = `${matTax > 0 ? '-' : ''}${formatWon(matTax)}<span class="sub-rate">${matTaxPct}</span>`;
+        el.tblCanTax.innerHTML = `${canTax > 0 ? '-' : ''}${formatWon(canTax)}<span class="sub-rate">${canTaxPct}</span>`;
+        el.tblLoanTax.innerHTML = `${matTax > 0 ? '-' : ''}${formatWon(matTax)}<span class="sub-rate">${matTaxPct}</span>`;
 
         el.tblMatAfter.textContent = formatWon(matAfter);
         el.tblCanAfter.textContent = formatWon(canAfter);
@@ -2170,6 +2346,10 @@
         el.tblMatNet.textContent = formatSignedWon(matAfter);
         el.tblCanNet.textContent = formatSignedWon(canAfter);
         el.tblLoanNet.textContent = formatSignedWon(loanNet);
+
+        el.tblMatTotal.textContent = formatSignedWon(matTotal);
+        el.tblCanTotal.textContent = formatSignedWon(canTotal);
+        el.tblLoanTotal.textContent = formatSignedWon(loanTotal);
 
         // 8) Build Copyable Plain-Text Summary
         const productName = productType === 'deposit' ? '정기예금' : '정기적금';
@@ -2192,10 +2372,10 @@
           `- 적용 대출금리: ${finalLoanRate.toFixed(2)}% (약정 ${contractRate.toFixed(2)}% + 가산 ${spreadRate.toFixed(2)}%p)`,
           `- 대출 기간: ${loanPeriodLabel} (${repayLabel})`,
           '',
-          '2. 수익 비교',
-          `- 만기 유지 시: 세전 ${formatWon(matPre)} / 세금 -${formatWon(matTax)} / 세후 ${formatWon(matAfter)}`,
-          `- 중도해지 시(A): 세전 ${formatWon(canPre)} / 세금 -${formatWon(canTax)} / 최종 순수익 ${formatSignedWon(canAfter)}`,
-          `- 범위내대출(B): 만기 세후 ${formatWon(matAfter)} / 대출이자 -${formatWon(loanInt)} / 최종 순수익 ${formatSignedWon(loanNet)}`,
+          '2. 수익 및 총 수령액 비교',
+          `- 만기 유지 시: 세전 ${formatWon(matPre)} / 이자소득세 -${formatWon(matTax)} / 최종 순수익 ${formatSignedWon(matAfter)} / 원금 포함 총액 ${formatSignedWon(matTotal)}`,
+          `- 중도해지 시(A): 세전 ${formatWon(canPre)} / 이자소득세 -${formatWon(canTax)} / 최종 순수익 ${formatSignedWon(canAfter)} / 원금 포함 총액 ${formatSignedWon(canTotal)}`,
+          `- 범위내대출(B): 만기 세후 ${formatWon(matAfter)} / 대출이자 -${formatWon(loanInt)} / 최종 순수익 ${formatSignedWon(loanNet)} / 원금 포함 총액 ${formatSignedWon(loanTotal)}`,
           '',
           '3. 최종 판정',
           `- 결론: ${verdictPlainText}`,
@@ -2207,6 +2387,7 @@
           ? `월 ${formatKoreanUnit(inputAmount)}`
           : formatKoreanUnit(inputAmount);
         state.lastSnapshot = {
+          isEmpty: isInputEmpty,
           autoTitle: `${productName} ${amountSummary} · 대출 ${formatKoreanUnit(loanAmount)}`,
           conditionSummary: `${productName} ${contractRate.toFixed(2)}% (${totalMonths}개월/${elapsedLabel} 경과) · 대출 ${finalLoanRate.toFixed(2)}% (${loanPeriodLabel}, ${repayLabel})`,
           inputs: {
@@ -2246,35 +2427,44 @@
         el.typeDepositBtn.setAttribute('aria-pressed', String(isDeposit));
         el.typeSavingsBtn.setAttribute('aria-pressed', String(!isDeposit));
         el.principalLabel.textContent = isDeposit ? '예치 원금 (원)' : '월 납입액 (원)';
-        el.principalInput.value = state.savedAmounts[type].toLocaleString('ko-KR');
+        el.principalInput.placeholder = isDeposit ? '예: 30,000,000' : '예: 1,000,000';
+        const saved = state.savedAmounts[type];
+        el.principalInput.value = saved > 0 ? saved.toLocaleString('ko-KR') : '';
         calculateAndRender();
       }
 
       function setElapsedUnit(unit) {
         if (state.elapsedUnit === unit) return;
+        const hasVal = el.elapsedInput.value.trim() !== '';
         const cur = safeNum(el.elapsedInput.value, 0);
-        const converted = unit === 'days'
-          ? Math.round(cur * DAYS_PER_MONTH)
-          : Math.round((cur / DAYS_PER_MONTH) * 10) / 10;
         state.elapsedUnit = unit;
         el.elapsedUnitMonth.classList.toggle('active', unit === 'months');
         el.elapsedUnitDay.classList.toggle('active', unit === 'days');
         el.elapsedSuffix.textContent = unit === 'months' ? '개월' : '일';
-        el.elapsedInput.value = converted;
+        if (hasVal) {
+          const converted = unit === 'days'
+            ? Math.round(cur * DAYS_PER_MONTH)
+            : Math.round((cur / DAYS_PER_MONTH) * 10) / 10;
+          el.elapsedInput.value = converted;
+        }
         calculateAndRender();
       }
 
       function setLoanUnit(unit) {
         if (state.loanUnit === unit) return;
+        const hasVal = el.loanPeriodInput.value.trim() !== '';
         const cur = safeNum(el.loanPeriodInput.value, 0);
-        const converted = unit === 'days'
-          ? Math.round(cur * DAYS_PER_MONTH)
-          : Math.round((cur / DAYS_PER_MONTH) * 10) / 10;
         state.loanUnit = unit;
         el.loanUnitMonth.classList.toggle('active', unit === 'months');
         el.loanUnitDay.classList.toggle('active', unit === 'days');
         el.loanPeriodSuffix.textContent = unit === 'months' ? '개월' : '일';
-        el.loanPeriodInput.value = converted;
+        if (hasVal) {
+          const converted = unit === 'days'
+            ? Math.round(cur * DAYS_PER_MONTH)
+            : Math.round((cur / DAYS_PER_MONTH) * 10) / 10;
+          el.loanPeriodInput.value = converted;
+        }
+        syncLoanPeriodPresets();
         calculateAndRender();
       }
 
@@ -2292,20 +2482,33 @@
       }
 
       function syncContractRatePresets() {
-        const cur = Number(safeNum(el.contractRateInput.value, 0).toFixed(2));
+        const hasVal = el.contractRateInput.value.trim() !== '';
+        const cur = hasVal ? Number(safeNum(el.contractRateInput.value, 0).toFixed(2)) : NaN;
         el.contractPresetBtns.forEach((btn) => {
           const preset = Number(btn.getAttribute('data-contract-preset'));
-          const isActive = Math.abs(cur - preset) < 1e-9;
+          const isActive = hasVal && Math.abs(cur - preset) < 1e-9;
           btn.classList.toggle('active', isActive);
           btn.setAttribute('aria-pressed', String(isActive));
         });
       }
 
       function syncSpreadRatePresets() {
-        const cur = Number(safeNum(el.spreadRateInput.value, 0).toFixed(2));
+        const hasVal = el.spreadRateInput.value.trim() !== '';
+        const cur = hasVal ? Number(safeNum(el.spreadRateInput.value, 0).toFixed(2)) : NaN;
         el.spreadPresetBtns.forEach((btn) => {
           const preset = Number(btn.getAttribute('data-spread-preset'));
-          const isActive = Math.abs(cur - preset) < 1e-9;
+          const isActive = hasVal && Math.abs(cur - preset) < 1e-9;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-pressed', String(isActive));
+        });
+      }
+
+      function syncLoanPeriodPresets() {
+        const hasVal = el.loanPeriodInput.value.trim() !== '';
+        const cur = hasVal ? safeNum(el.loanPeriodInput.value, 0) : NaN;
+        el.loanPeriodPresetBtns.forEach((btn) => {
+          const preset = Number(btn.getAttribute('data-loan-period-preset'));
+          const isActive = state.loanUnit === 'months' && hasVal && Math.abs(cur - preset) < 1e-9;
           btn.classList.toggle('active', isActive);
           btn.setAttribute('aria-pressed', String(isActive));
         });
@@ -2314,8 +2517,12 @@
       function handleContractRateChange() {
         syncContractRatePresets();
         if (state.earlyRateRatio !== null) {
-          const contractRate = safeNum(el.contractRateInput.value, 0);
-          el.earlyRateInput.value = (contractRate * state.earlyRateRatio).toFixed(2);
+          if (el.contractRateInput.value.trim() === '') {
+            el.earlyRateInput.value = '';
+          } else {
+            const contractRate = safeNum(el.contractRateInput.value, 0);
+            el.earlyRateInput.value = (contractRate * state.earlyRateRatio).toFixed(2);
+          }
         }
         calculateAndRender();
       }
@@ -2325,7 +2532,52 @@
         calculateAndRender();
       }
 
-      function resetAll() {
+      function resetAll(silent = false) {
+        state.productType = 'deposit';
+        state.savedAmounts = { deposit: 0, savings: 0 };
+        state.elapsedUnit = 'months';
+        state.loanUnit = 'months';
+        state.repayType = 'bullet';
+
+        el.typeDepositBtn.classList.add('active');
+        el.typeSavingsBtn.classList.remove('active');
+        el.typeDepositBtn.setAttribute('aria-pressed', 'true');
+        el.typeSavingsBtn.setAttribute('aria-pressed', 'false');
+        el.principalLabel.textContent = '예치 원금 (원)';
+        el.principalInput.placeholder = '예: 30,000,000';
+        el.principalInput.value = '';
+        el.contractRateInput.value = '';
+        syncContractRatePresets();
+        el.totalMonthsInput.value = '';
+
+        el.elapsedUnitMonth.classList.add('active');
+        el.elapsedUnitDay.classList.remove('active');
+        el.elapsedSuffix.textContent = '개월';
+        el.elapsedInput.value = '';
+
+        el.earlyRateInput.value = '';
+        state.earlyRateRatio = 0.2;
+        syncEarlyRatioButtons();
+        el.taxTypeSelect.value = '0.154';
+        el.earlyNormalTaxCheck.checked = true;
+
+        el.loanAmountInput.value = '';
+        el.spreadRateInput.value = '1.50';
+        syncSpreadRatePresets();
+
+        el.loanUnitMonth.classList.add('active');
+        el.loanUnitDay.classList.remove('active');
+        el.loanPeriodSuffix.textContent = '개월';
+        el.loanPeriodInput.value = '';
+        syncLoanPeriodPresets();
+
+        setRepayType('bullet');
+        if (!silent) {
+          showToast('입력값을 모두 비웠습니다.');
+        }
+      }
+
+      function fillSampleData() {
         state.productType = 'deposit';
         state.savedAmounts = { deposit: 30000000, savings: 1000000 };
         state.elapsedUnit = 'months';
@@ -2337,6 +2589,7 @@
         el.typeDepositBtn.setAttribute('aria-pressed', 'true');
         el.typeSavingsBtn.setAttribute('aria-pressed', 'false');
         el.principalLabel.textContent = '예치 원금 (원)';
+        el.principalInput.placeholder = '예: 30,000,000';
         el.principalInput.value = '30,000,000';
         el.contractRateInput.value = '3.50';
         syncContractRatePresets();
@@ -2361,9 +2614,10 @@
         el.loanUnitDay.classList.remove('active');
         el.loanPeriodSuffix.textContent = '개월';
         el.loanPeriodInput.value = '4';
+        syncLoanPeriodPresets();
 
         setRepayType('bullet');
-        showToast('입력값을 기본값으로 초기화했습니다.');
+        showToast('예시 조건(정기예금 3,000만 원 · 대출 1,000만 원)을 채웠습니다.');
       }
 
       function syncEarlyRatioButtons() {
@@ -2378,6 +2632,14 @@
       function applyEarlyRateRatio(ratio, notify = false) {
         state.earlyRateRatio = ratio;
         syncEarlyRatioButtons();
+        if (el.contractRateInput.value.trim() === '') {
+          el.earlyRateInput.value = '';
+          calculateAndRender();
+          if (notify) {
+            showToast(`약정이율의 ${Math.round(ratio * 100)}% 비율을 선택했습니다. 약정 연이자율을 입력하면 자동 계산됩니다.`);
+          }
+          return;
+        }
         const contractRate = safeNum(el.contractRateInput.value, 0);
         const autoRate = (contractRate * ratio).toFixed(2);
         el.earlyRateInput.value = autoRate;
@@ -2427,10 +2689,11 @@
         el.typeDepositBtn.setAttribute('aria-pressed', String(isDeposit));
         el.typeSavingsBtn.setAttribute('aria-pressed', String(!isDeposit));
         el.principalLabel.textContent = isDeposit ? '예치 원금 (원)' : '월 납입액 (원)';
+        el.principalInput.placeholder = isDeposit ? '예: 30,000,000' : '예: 1,000,000';
 
         const principalNum = Math.max(0, Math.round(Number(inp.principal) || 0));
         state.savedAmounts[state.productType] = principalNum;
-        el.principalInput.value = principalNum.toLocaleString('ko-KR');
+        el.principalInput.value = principalNum > 0 ? principalNum.toLocaleString('ko-KR') : '';
 
         // Contract rate & total months
         el.contractRateInput.value = safeNum(inp.contractRate, 0).toFixed(2);
@@ -2457,7 +2720,7 @@
 
         // Loan amount & spread rate
         const loanNum = Math.max(0, Math.round(Number(inp.loanAmount) || 0));
-        el.loanAmountInput.value = loanNum.toLocaleString('ko-KR');
+        el.loanAmountInput.value = loanNum > 0 ? loanNum.toLocaleString('ko-KR') : '';
         el.spreadRateInput.value = safeNum(inp.spreadRate, 0).toFixed(2);
         syncSpreadRatePresets();
 
@@ -2467,6 +2730,7 @@
         el.loanUnitDay.classList.toggle('active', state.loanUnit === 'days');
         el.loanPeriodSuffix.textContent = state.loanUnit === 'months' ? '개월' : '일';
         el.loanPeriodInput.value = safeNum(inp.loanPeriod, 0);
+        syncLoanPeriodPresets();
 
         // Repayment type (triggers calculateAndRender)
         setRepayType(inp.repayType === 'equal' ? 'equal' : 'bullet');
@@ -2491,7 +2755,10 @@
       function saveCurrentCalculation() {
         if (!state.lastSnapshot) calculateAndRender();
         const snap = state.lastSnapshot;
-        if (!snap) return;
+        if (!snap || snap.isEmpty) {
+          showToast('예적금 조건(원금·이자율·기간)을 먼저 입력해 주세요.');
+          return;
+        }
 
         const memo = el.saveMemoInput.value.trim();
         const entry = {
@@ -2622,7 +2889,7 @@
       });
 
       el.clearPrincipalBtn.addEventListener('click', () => {
-        el.principalInput.value = '0';
+        el.principalInput.value = '';
         calculateAndRender();
       });
 
@@ -2638,18 +2905,15 @@
 
       function setLoanRatio(ratio) {
         const inputAmount = parseMoney(el.principalInput.value);
-        const totalMonths = Math.max(1, Math.round(safeNum(el.totalMonthsInput.value, 1)));
+        const hasTotalMonths = el.totalMonthsInput.value.trim() !== '' && safeNum(el.totalMonthsInput.value, 0) > 0;
+        const totalMonths = hasTotalMonths ? Math.round(safeNum(el.totalMonthsInput.value, 0)) : 0;
         const rawElapsed = safeNum(el.elapsedInput.value, 0);
         const elapsedMonths = state.elapsedUnit === 'months'
-          ? Math.min(totalMonths, rawElapsed)
-          : Math.min(totalMonths, rawElapsed / DAYS_PER_MONTH);
-        let paidPrincipal = inputAmount;
-        if (state.productType === 'savings') {
-          const count = elapsedMonths <= 0 ? 0 : Math.min(totalMonths, Math.ceil(elapsedMonths - 1e-9));
-          paidPrincipal = inputAmount * count;
-        }
+          ? (hasTotalMonths ? Math.min(totalMonths, rawElapsed) : rawElapsed)
+          : (hasTotalMonths ? Math.min(totalMonths, rawElapsed / DAYS_PER_MONTH) : rawElapsed / DAYS_PER_MONTH);
+        const { paidPrincipal } = getCurrentPaidPrincipal(state.productType, inputAmount, totalMonths, elapsedMonths);
         const target = Math.floor(paidPrincipal * ratio);
-        el.loanAmountInput.value = target.toLocaleString('ko-KR');
+        el.loanAmountInput.value = target > 0 ? target.toLocaleString('ko-KR') : '';
         calculateAndRender();
       }
 
@@ -2697,11 +2961,29 @@
         calculateAndRender();
       });
 
+      // Loan period input & 1/3/6개월 quick buttons
+      el.loanPeriodInput.addEventListener('input', () => {
+        syncLoanPeriodPresets();
+        calculateAndRender();
+      });
+
+      el.loanPeriodPresetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const months = Number(btn.getAttribute('data-loan-period-preset'));
+          state.loanUnit = 'months';
+          el.loanUnitMonth.classList.add('active');
+          el.loanUnitDay.classList.remove('active');
+          el.loanPeriodSuffix.textContent = '개월';
+          el.loanPeriodInput.value = String(months);
+          syncLoanPeriodPresets();
+          calculateAndRender();
+        });
+      });
+
       // Real-time numeric & select inputs
       [
         el.totalMonthsInput,
-        el.elapsedInput,
-        el.loanPeriodInput
+        el.elapsedInput
       ].forEach((input) => {
         input.addEventListener('input', calculateAndRender);
       });
@@ -2735,7 +3017,12 @@
 
       // Match loan period to remaining maturity period
       el.matchRemainingBtn.addEventListener('click', () => {
-        const totalMonths = Math.max(1, Math.round(safeNum(el.totalMonthsInput.value, 1)));
+        const hasTotalMonths = el.totalMonthsInput.value.trim() !== '' && safeNum(el.totalMonthsInput.value, 0) > 0;
+        if (!hasTotalMonths) {
+          showToast('먼저 총 예금 기간을 입력해 주세요.');
+          return;
+        }
+        const totalMonths = Math.round(safeNum(el.totalMonthsInput.value, 0));
         const totalDays = Math.round(totalMonths * DAYS_PER_MONTH);
         const rawElapsed = safeNum(el.elapsedInput.value, 0);
 
@@ -2752,6 +3039,7 @@
           const remD = Math.max(0, totalDays - elapsedD);
           el.loanPeriodInput.value = Math.round(remD);
         }
+        syncLoanPeriodPresets();
         calculateAndRender();
         showToast('만기까지 남은 기간으로 자동 맞춤했습니다.');
       });
@@ -2760,12 +3048,13 @@
       el.repayBulletBtn.addEventListener('click', () => setRepayType('bullet'));
       el.repayEqualBtn.addEventListener('click', () => setRepayType('equal'));
 
-      // Theme & Reset
+      // Theme, Sample Fill & Reset
       el.themeToggleBtn.addEventListener('click', () => {
         const current = document.documentElement.getAttribute('data-theme');
         applyTheme(current === 'dark' ? 'light' : 'dark');
       });
-      el.resetBtn.addEventListener('click', resetAll);
+      el.fillSampleBtn.addEventListener('click', fillSampleData);
+      el.resetBtn.addEventListener('click', () => resetAll(false));
 
       // Mobile jump to results
       el.mobileJumpBtn.addEventListener('click', () => {
@@ -2815,6 +3104,7 @@
       initTheme();
       syncContractRatePresets();
       syncSpreadRatePresets();
+      syncLoanPeriodPresets();
       calculateAndRender();
       renderHistory();
 
