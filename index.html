@@ -446,6 +446,32 @@
       border-color: var(--accent);
     }
 
+    .ratio-btn-group {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr 1fr 1fr;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .ratio-btn-group .chip-btn {
+      width: 100%;
+      padding: 7px 6px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .chip-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .chip-btn.active:hover {
+      background: var(--accent-hover);
+      color: #ffffff;
+      border-color: var(--accent-hover);
+    }
+
     /* Inline Info & Alerts */
     .meta-bar {
       display: flex;
@@ -1051,13 +1077,16 @@
 
           <!-- 중도해지 적용 이율 -->
           <div class="field">
-            <div class="field-label-row">
-              <label for="earlyRateInput" class="field-label">중도해지 적용 이율 (%)</label>
-              <button type="button" id="autoEarlyRateBtn" class="chip-btn accent-chip">약정이율의 20% 자동적용</button>
-            </div>
+            <label for="earlyRateInput" class="field-label">중도해지 적용 이율 (%)</label>
             <div class="input-wrap">
               <input type="number" id="earlyRateInput" class="input-control has-suffix" value="0.70" min="0" max="100" step="0.01" />
               <span class="input-suffix">%</span>
+            </div>
+            <div class="ratio-btn-group" role="group" aria-label="중도해지 적용 이율 빠른 선택">
+              <button type="button" class="chip-btn active" data-early-ratio="0.2" aria-pressed="true">약정이율의 20%</button>
+              <button type="button" class="chip-btn" data-early-ratio="0.4" aria-pressed="false">40%</button>
+              <button type="button" class="chip-btn" data-early-ratio="0.6" aria-pressed="false">60%</button>
+              <button type="button" class="chip-btn" data-early-ratio="0.8" aria-pressed="false">80%</button>
             </div>
           </div>
 
@@ -1288,6 +1317,7 @@
         elapsedUnit: 'months', // 'months' | 'days'
         loanUnit: 'months',    // 'months' | 'days'
         repayType: 'bullet',   // 'bullet' | 'equal'
+        earlyRateRatio: 0.2,   // 0.2 | 0.4 | 0.6 | 0.8 | null (직접 입력)
         lastSummaryText: ''
       };
 
@@ -1317,7 +1347,7 @@
         elapsedWarnBox: document.getElementById('elapsedWarnBox'),
 
         earlyRateInput: document.getElementById('earlyRateInput'),
-        autoEarlyRateBtn: document.getElementById('autoEarlyRateBtn'),
+        earlyRatioBtns: document.querySelectorAll('[data-early-ratio]'),
 
         taxTypeSelect: document.getElementById('taxTypeSelect'),
         earlyNormalTaxCheck: document.getElementById('earlyNormalTaxCheck'),
@@ -1848,6 +1878,8 @@
         el.elapsedInput.value = '8';
 
         el.earlyRateInput.value = '0.70';
+        state.earlyRateRatio = 0.2;
+        syncEarlyRatioButtons();
         el.taxTypeSelect.value = '0.154';
         el.earlyNormalTaxCheck.checked = true;
 
@@ -1861,6 +1893,27 @@
 
         setRepayType('bullet');
         showToast('입력값을 기본값으로 초기화했습니다.');
+      }
+
+      function syncEarlyRatioButtons() {
+        el.earlyRatioBtns.forEach((btn) => {
+          const ratio = Number(btn.getAttribute('data-early-ratio'));
+          const isActive = state.earlyRateRatio !== null && Math.abs(state.earlyRateRatio - ratio) < 1e-9;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-pressed', String(isActive));
+        });
+      }
+
+      function applyEarlyRateRatio(ratio, notify = false) {
+        state.earlyRateRatio = ratio;
+        syncEarlyRatioButtons();
+        const contractRate = safeNum(el.contractRateInput.value, 0);
+        const autoRate = (contractRate * ratio).toFixed(2);
+        el.earlyRateInput.value = autoRate;
+        calculateAndRender();
+        if (notify) {
+          showToast(`중도해지 이율을 약정이율의 ${Math.round(ratio * 100)}%(${autoRate}%)로 적용했습니다.`);
+        }
       }
 
       // Bind product type
@@ -1922,12 +1975,28 @@
       el.loanLimit90Btn.addEventListener('click', () => setLoanRatio(0.9));
       el.loanLimit95Btn.addEventListener('click', () => setLoanRatio(0.95));
 
+      // Contract rate input: sync early termination rate when a ratio button is active
+      el.contractRateInput.addEventListener('input', () => {
+        if (state.earlyRateRatio !== null) {
+          const contractRate = safeNum(el.contractRateInput.value, 0);
+          el.earlyRateInput.value = (contractRate * state.earlyRateRatio).toFixed(2);
+        }
+        calculateAndRender();
+      });
+
+      // Early rate manual typing: clear active ratio button highlight
+      el.earlyRateInput.addEventListener('input', () => {
+        if (state.earlyRateRatio !== null) {
+          state.earlyRateRatio = null;
+          syncEarlyRatioButtons();
+        }
+        calculateAndRender();
+      });
+
       // Real-time numeric & select inputs
       [
-        el.contractRateInput,
         el.totalMonthsInput,
         el.elapsedInput,
-        el.earlyRateInput,
         el.spreadRateInput,
         el.loanPeriodInput
       ].forEach((input) => {
@@ -1937,13 +2006,12 @@
       el.taxTypeSelect.addEventListener('change', calculateAndRender);
       el.earlyNormalTaxCheck.addEventListener('change', calculateAndRender);
 
-      // Auto early termination rate = 20% of contract rate
-      el.autoEarlyRateBtn.addEventListener('click', () => {
-        const contractRate = safeNum(el.contractRateInput.value, 0);
-        const autoRate = (contractRate * 0.2).toFixed(2);
-        el.earlyRateInput.value = autoRate;
-        calculateAndRender();
-        showToast(`중도해지 이율을 ${autoRate}%로 적용했습니다.`);
+      // Early termination rate ratio buttons (20%, 40%, 60%, 80%)
+      el.earlyRatioBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const ratio = Number(btn.getAttribute('data-early-ratio'));
+          applyEarlyRateRatio(ratio, true);
+        });
       });
 
       // Unit toggles
