@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>예적금 중도해지 vs 범위내대출 유불리 비교 계산기</title>
   <meta name="description" content="정기예금 및 정기적금 중도해지와 예적금담보대출(범위내대출)의 세후 이자, 대출 이자, 최종 순수익 및 손익분기 대출 기간을 실시간으로 비교하는 금융 계산기입니다." />
+  <meta id="themeColorMeta" name="theme-color" content="#0b63f6" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="예적금·대출 비교기" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
   <style>
     :root {
       --bg-page: hsl(210, 24%, 97%);
@@ -1476,6 +1485,10 @@
         el.themeIconSun.style.display = isDark ? 'block' : 'none';
         el.themeIconMoon.style.display = isDark ? 'none' : 'block';
         el.themeLabel.textContent = isDark ? '라이트 모드' : '다크 모드';
+        const themeColorMeta = document.getElementById('themeColorMeta');
+        if (themeColorMeta) {
+          themeColorMeta.setAttribute('content', isDark ? '#12161c' : '#0b63f6');
+        }
         try {
           localStorage.setItem('fin_calc_theme', theme);
         } catch (e) {}
@@ -2101,6 +2114,20 @@
       // Init
       initTheme();
       calculateAndRender();
+
+      // Register PWA Service Worker
+      if (
+        'serviceWorker' in navigator &&
+        (window.location.protocol === 'https:' ||
+          window.location.hostname === 'localhost' ||
+          window.location.hostname === '127.0.0.1')
+      ) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch((err) => {
+            console.warn('Service Worker registration failed:', err);
+          });
+        });
+      }
     })();
   </script>
 </body>
